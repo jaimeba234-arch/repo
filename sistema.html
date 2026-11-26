@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IA Asistida en Programación</title>
+  <style>
+    /* ========== ESTILOS GLOBALES ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --primary: #6c5ce7;
+      --primary-dark: #5a4bcf;
+      --secondary: #00cec9;
+      --dark: #2d3436;
+      --light: #f5f6fa;
+      --gray: #636e72;
+      --success: #00b894;
+      --danger: #e17055;
+      --shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    body {
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ========== NAVBAR ========== */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    nav.scrolled {
+      padding: 0.3rem 0;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 600;
+      position: relative;
+      transition: color 0.3s;
+      padding-bottom: 4px;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .menu-toggle {
+      display: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--dark);
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 2rem 60px;
+      background: linear-gradient(135deg, #f5f6fa 0%, #e8eaff 50%, #d4f5f4 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(108,92,231,0.2), transparent 70%);
+      top: -100px;
+      right: -100px;
+      border-radius: 50%;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0,206,201,0.2), transparent 70%);
+      bottom: -80px;
+      left: -80px;
+      border-radius: 50%;
+      animation: float 10s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    .hero-content {
+      max-width: 900px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 1s ease;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(108,92,231,0.1);
+      color: var(--primary);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(108,92,231,0.2);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--gray);
+      max-width: 700px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.9rem 2.2rem;
+      border-radius: 50px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 8px 20px rgba(108,92,231,0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(108,92,231,0.45);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--primary);
+      margin-left: 1rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+    }
+
+    /* ========== SECCIONES ========== */
+    section {
+      padding: 5rem 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-title h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .section-title p {
+      color: var(--gray);
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 1.1rem;
+    }
+
+    /* ========== FEATURES ========== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 2.5rem 2rem;
+      border-radius: 20px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .feature-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(108,92,231,0.15);
+    }
+
+    .feature-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(0,206,201,0.1));
+    }
+
+    .feature-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+      font-weight: 700;
+    }
+
+    .feature-card p {
+      color: var(--gray);
+      font-size: 0.98rem;
+    }
+
+    /* ========== HERRAMIENTAS ========== */
+    .tools-section {
+      background: var(--dark);
+      color: white;
+    }
+
+    .tools-section .section-title h2 {
+      color: white;
+    }
+
+    .tools-section .section-title p {
+      color: #b2bec3;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .tool-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .tool-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tool-card:hover {
+      background: rgba(108,92,231,0.15);
+      border-color: var(--primary);
+      transform: translateY(-5px);
+    }
+
+    .tool-card .tool-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .tool-card h3 {
+      color: white;
+      margin-bottom: 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    .tool-card p {
+      color: #b2bec3;
+      font-size: 0.9rem;
+    }
+
+    /* ========== ESTADÍSTICAS ========== */
+    .stats-section {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 4rem 2rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .stat-item .stat-number {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 800;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-item .stat-label {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    /* ========== DEMO INTERACTIVA ========== */
+    .demo-section {
+      background: white;
+    }
+
+    .demo-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--dark);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .demo-header {
+      background: #1e2426;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .demo-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .demo-dot.red { background: #ff5f56; }
+    .demo-dot.yellow { background: #ffbd2e; }
+    .demo-dot.green { background: #27c93f; }
+
+    .demo-title {
+      margin-left: auto;
+      color: #b2bec3;
+      font-size: 0.85rem;
+      font-family: monospace;
+    }
+
+    .demo-body {
+      padding: 1.5rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #dfe6e9;
+      min-height: 220px;
+    }
+
+    .demo-line {
+      display: block;
+      white-space: pre-wrap;
+    }
+
+    .demo-line .comment { color: #6c5ce7; }
+    .demo-line .keyword { color: #ff7675; }
+    .demo-line .string { color: #00b894; }
+    .demo-line .function { color: #fdcb6e; }
+    .demo-line .typing {
+      border-right: 2px solid var(--secondary);
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { border-color: transparent; }
+      50% { border-color: var(--secondary); }
+    }
+
+    .demo-controls {
+      padding: 1rem 1.5rem 1.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .demo-btn {
+      padding: 0.7rem 1.5rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    .demo-btn.primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .demo-btn.primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .demo-btn.secondary {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .demo-btn.secondary:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    /* ========== FAQ ========== */
+    .faq-list {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .faq-question {
+      width: 100%;
+      padding: 1.3rem 1.5rem;
+      background: none;
+      border: none;
+      text-align: left;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--dark);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: inherit;
+    }
+
+    .faq-question:hover {
+      color: var(--primary);
+    }
+
+    .faq-question .icon {
+      font-size: 1.5rem;
+      transition: transform 0.3s;
+      color: var(--primary);
+    }
+
+    .faq-item.active .faq-question .icon {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+      padding: 0 1.5rem;
+      color: var(--gray);
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 300px;
+      padding: 0 1.5rem 1.3rem;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background: var(--dark);
+      color: #b2bec3;
+      text-align: center;
+      padding: 2.5rem 2rem;
+    }
+
+    footer p {
+      font-size: 0.95rem;
+    }
+
+    footer .heart {
+      color: var(--danger);
+      animation: heartbeat 1.2s infinite;
+      display: inline-block;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.2); }
+      50% { transform: scale(1); }
+    }
+
+    /* ========== ANIMACIONES ========== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        flex-direction: column;
+        background: white;
+        padding: 1rem 2rem;
+        gap: 1rem;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        transform: scaleY(0);
+        transform-origin: top;
+        transition: transform 0.3s ease;
+      }
+
+      .nav-links.active {
+        transform: scaleY(1);
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .btn-secondary {
+        margin-left: 0;
+        margin-top: 1rem;
+        display: block;
+      }
+
+      .btn-primary {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <div class="nav-container">
+      <div class="logo" onclick="scrollToTop()">IA Code</div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#inicio" onclick="closeMenu()">Inicio</a></li>
+        <li><a href="#beneficios" onclick="closeMenu()">Beneficios</a></li>
+        <li><a href="#herramientas" onclick="closeMenu()">Herramientas</a></li>
+        <li><a href="#demo" onclick="closeMenu()">Demo</a></li>
+        <li><a href="#faq" onclick="closeMenu()">FAQ</a></li>
+      </ul>
+      <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-content">
+      <span class="hero-badge">🚀 El futuro de la programación</span>
+      <h1>Programa más rápido con <span class="gradient">IA Asistida</span></h1>
+      <p>Descubre cómo la inteligencia artificial está transformando la forma en que escribimos código, detectamos errores y creamos software de calidad.</p>
+      <a href="#beneficios" class="btn btn-primary">Explorar Beneficios</a>
+      <a href="#demo" class="btn btn-secondary">Ver Demo</a>
+    </div>
+  </section>
+
+  <!-- BENEFICIOS -->
+  <section id="beneficios">
+    <div class="container">
+      <div class="section-title">
+        <h2>¿Por qué usar IA en programación?</h2>
+        <p>La IA asistida se ha convertido en una herramienta indispensable para desarrolladores de todos los niveles.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Mayor Productividad</h3>
+          <p>Escribe código boilerplate, genera funciones completas y automatiza tareas repetitivas en segundos.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🐛</div>
+          <h3>Detección de Errores</h3>
+          <p>La IA identifica bugs, vulnerabilidades y malas prácticas antes de que lleguen a producción.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📚</div>
+          <h3>Aprendizaje Acelerado</h3>
+          <p>Explica conceptos complejos, sugiere mejoras y ayuda a entender código heredado o desconocido.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Refactorización Inteligente</h3>
+          <p>Mejora la estructura del código manteniendo la funcionalidad y aplicando patrones modernos.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧪</div>
+          <h3>Generación de Tests</h3>
+          <p>Crea pruebas unitarias automáticamente, aumentando la cobertura y confiabilidad del software.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Soporte Multi-lenguaje</h3>
+          <p>Trabaja con Python, JavaScript, Java, C++, Go y prácticamente cualquier lenguaje moderno.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HERRAMIENTAS -->
+  <section class="tools-section" id="herramientas">
+    <div class="container">
+      <div class="section-title">
+        <h2>Herramientas destacadas</h2>
+        <p>Estas son algunas de las plataformas de IA asistida más populares entre desarrolladores.</p>
+      </div>
+      <div class="tools-grid">
+        <div class="tool-card">
+          <span class="tool-emoji">🤖</span>
+          <h3>GitHub Copilot</h3>
+          <p>Autocompletado inteligente directamente en tu editor.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-emoji">💬</span>
+          <h3>ChatGPT</h3>
+          <p>Asistente conversacional para resolver dudas de código.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-emoji">✨</span>
+          <h3>Cursor</h3>
+          <p>Editor de código con IA integrada de forma nativa.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-emoji">🧠</span>
+          <h3>Claude</h3>
+          <p>Excelente para análisis de código y documentación.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-emoji">🔧</span>
+          <h3>Tabnine</h3>
+          <p>Autocompletado privado y personalizable.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-emoji">⚙️</span>
+          <h3>Codeium</h3>
+          <p>Alternativa gratuita con soporte multi-IDE.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTADÍSTICAS -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number" data-target="55">0</span>
+          <span class="stat-label">% más rápido escribiendo código</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="92">0</span>
+          <span class="stat-label">% de desarrolladores la usan</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="70">0</span>
+          <span class="stat-label">% menos tiempo en debugging</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="40">0</span>
+          <span class="stat-label">% de código generado por IA</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO INTERACTIVA -->
+  <section class="demo-section" id="demo">
+    <div class="container">
+      <div class="section-title">
+        <h2>Simulador de IA Asistida</h2>
+        <p>Observa cómo la IA genera código en tiempo real. ¡Presiona el botón para simularlo!</p>
+      </div>
+      <div class="demo-container">
+        <div class="demo-header">
+          <span class="demo-dot red"></span>
+          <span class="demo-dot yellow"></span>
+          <span class="demo-dot green"></span>
+          <span class="demo-title">asistente-ia.js</span>
+        </div>
+        <div class="demo-body" id="demoBody">
+          <span class="demo-line"><span class="comment">// Presiona "Generar código" para ver la magia ✨</span></span>
+        </div>
+        <div class="demo-controls">
+          <button class="demo-btn primary" onclick="generarCodigo()">🤖 Generar código</button>
+          <button class="demo-btn secondary" onclick="limpiarDemo()">🗑️ Limpiar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-title">
+        <h2>Preguntas Frecuentes</h2>
+        <p>Resolvemos las dudas más comunes sobre el uso de IA en programación.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            ¿La IA reemplazará a los programadores?
+            <span class="icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>No. La IA es una herramienta que amplifica las capacidades del programador, pero no reemplaza el pensamiento crítico, la creatividad y la comprensión profunda de los problemas que solo un humano puede aportar.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            ¿Es seguro usar IA para programar?
+            <span class="icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Sí, siempre que revises el código generado. La IA puede cometer errores o generar código inseguro, por lo que es fundamental validar, testear y auditar lo que produce antes de usarlo en producción.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            ¿Qué lenguajes soporta mejor la IA?
+            <span class="icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Los lenguajes más populares como Python, JavaScript, TypeScript, Java, C#, Go y Rust tienen un excelente soporte. Lenguajes menos comunes también funcionan, aunque con menor precisión.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            ¿Necesito ser experto para usar IA?
+            <span class="icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>No, pero sí necesitas saber programar para aprovecharla correctamente. La IA es más útil cuando puedes evaluar críticamente lo que genera y adaptarlo a tus necesidades específicas.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            ¿Vale la pena pagar por herramientas de IA?
+            <span class="icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Depende de tu uso. Para proyectos profesionales, la inversión suele recuperarse rápidamente en productividad. Existen también alternativas gratuitas muy capaces como Codeium o ChatGPT en su versión gratuita.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Creado con <span class="heart">♥</span> para la comunidad de desarrolladores · © 2024 IA Code</p>
+  </footer>
+
+  <script>
+    // ========== NAVBAR SCROLL ==========
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // ========== MENÚ MÓVIL ==========
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+
+    function closeMenu() {
+      document.getElementById('navLinks').classList.remove('active');
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ========== ANIMACIONES AL SCROLL (Intersection Observer) ==========
+    const observerOptions = {
+      threshold: 0.15,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, index * 100);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.feature-card, .tool-card').forEach(el => {
+      observer.observe(el);
+    });
+
+    // ========== CONTADOR DE ESTADÍSTICAS ==========
+    let statsAnimated = false;
+
+    function animarStats() {
+      if (statsAnimated) return;
+      const statsSection = document.querySelector('.stats-section');
+      const rect = statsSection.getBoundingClientRect();
+      
+      if (rect.top < window.innerHeight && rect.bottom >= 0) {
+        statsAnimated = true;
+        document.querySelectorAll('.stat-number').forEach(el => {
+          const target = parseInt(el.getAttribute('data-target'));
+          let current = 0;
+          const increment = target / 60;
+          
+          const updateCounter = () => {
+            current += increment;
+            if (current < target) {
+              el.textContent = Math.ceil(current) + '%';
+              requestAnimationFrame(updateCounter);
+            } else {
+              el.textContent = target + '%';
+            }
+          };
+          
+          updateCounter();
+        });
+      }
+    }
+
+    window.addEventListener('scroll', animarStats);
+    window.addEventListener('load', animarStats);
+
+    // ========== FAQ ACORDEÓN ==========
+    function toggleFaq(button) {
+      const faqItem = button.parentElement;
+      const isActive = faqItem.classList.contains('active');
+      
+      // Cerrar todos
+      document.querySelectorAll('.faq-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      
+      // Abrir el actual si no estaba activo
+      if (!isActive) {
+        faqItem.classList.add('active');
+      }
+    }
+
+    // ========== DEMO INTERACTIVA ==========
+    const lineasCodigo = [
+      '<span class="comment">// Función generada por IA: calcular factorial</span>',
+      '<span class="keyword">function</span> <span class="function">factorial</span>(n) {',
+      '  <span class="keyword">if</span> (n &lt;= <span class="string">1</span>) <span class="keyword">return</span> <span class="string">1</span>;',
+      '  <span class="keyword">return</span> n * <span class="function">factorial</span>(n - <span class="string">1</span>);',
+      '}',
+      '',
+      '<span class="comment">// Prueba automática generada</span>',
+      '<span class="function">console</span>.<span class="function">log</span>(<span class="function">factorial</span>(<span class="string">5</span>)); <span class="comment">// 120</span>',
+      '<span class="comment">// ✅ Código validado y listo para usar</span>'
+    ];
+
+    let generando = false;
+
+    function generarCodigo() {
+      if (generando) return;
+      generando = true;
+      
+      const demoBody = document.getElementById('demoBody');
+      demoBody.innerHTML = '';
+      
+      let lineaActual = 0;
+      let caracterActual = 0;
+      let contenidoAcumulado = '';
+      
+      function escribirLinea() {
+        if (lineaActual >= lineasCodigo.length) {
+          generando = false;
+          return;
+        }
+        
+        const lineaHTML = lineasCodigo[lineaActual];
+        const span = document.createElement('span');
+        span.className = 'demo-line';
+        demoBody.appendChild(span);
+        
+        // Simular escritura carácter por carácter (simplificado)
+        let i = 0;
+        const intervalo = setInterval(() => {
+          if (i <= lineaHTML.length) {
+            // Insertar fragmento seguro (evitando cortar etiquetas)
+            const fragmento = lineaHTML.substring(0, i);
+            // Cerrar posibles etiquetas abiertas temporalmente
+            span.innerHTML = fragmento + '<span class="typing"></span>';
+            i += 3;
+          } else {
+            clearInterval(intervalo);
+            span.innerHTML = lineaHTML;
+            lineaActual++;
+            setTimeout(escribirLinea, 150);
+          }
+        }, 15);
+      }
+      
+      escribirLinea();
+    }
+
+    function limpiarDemo() {
+      const demoBody = document.getElementById('demoBody');
+      demoBody.innerHTML = '<span class="demo-line"><span class="comment">// Presiona "Generar código" para ver la magia ✨</span></span>';
+      generando = false;
+    }
+
+    // ========== SMOOTH SCROLL PARA ENLACES ==========
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          const offsetTop = target.offsetTop - 70;
+          window.scrollTo({
+            top: offsetTop,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
